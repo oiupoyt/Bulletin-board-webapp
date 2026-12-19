@@ -935,6 +935,98 @@ async function loadContactsPage() {
   });
 }
 
+// ── English records ──
+// Sets come from /api/record-sets; the instructions are the newest announcement in the
+// "English Records" category, so they are edited like any other notice.
+function sectionList(set) {
+  return String(set.sections || '').split(',').map((s) => s.trim()).filter(Boolean);
+}
+
+function recordSetCard(set) {
+  const sections = sectionList(set);
+  let file = '<p class="card-meta">Not uploaded yet</p>';
+  if (set.file_url && isImage(set.file_url)) {
+    file = `
+      <button type="button" class="key-thumb" data-lightbox-src="${escapeHtml(set.file_url)}" data-lightbox-title="${escapeHtml(`English record, set ${set.set_number}`)}" aria-label="Open set ${set.set_number}">
+        <img src="${escapeHtml(set.file_url)}" alt="" loading="lazy" decoding="async" />
+      </button>`;
+  } else if (set.file_url) {
+    file = fileRow(set.file_url, set.file_name);
+  }
+  return `
+    <article class="announcement-card record-set" id="record-set-${Number(set.set_number)}" data-set="${Number(set.set_number)}">
+      <h2 class="card-title">Set ${Number(set.set_number)}</h2>
+      ${sections.length ? `<p class="set-links">${sections.map((s) => `<span class="tag">${escapeHtml(s)}</span>`).join('')}</p>` : ''}
+      ${file}
+    </article>`;
+}
+
+function renderRecordSets(sets) {
+  const container = document.getElementById('recordSetsList');
+  if (!container) return;
+  container.innerHTML = sets.length
+    ? sets.map(recordSetCard).join('')
+    : emptyState('doc', 'No record sets yet', 'Sets will appear here as they are shared.');
+}
+
+// Matches a typed section name against each set's sections (whole name first, then prefix).
+function findRecordSet(sets, query) {
+  const q = String(query || '').trim().toLowerCase();
+  if (q.length < 2) return null;
+  for (const exact of [true, false]) {
+    for (const set of sets) {
+      const hit = sectionList(set).find((s) => (exact ? s.toLowerCase() === q : s.toLowerCase().startsWith(q)));
+      if (hit) return { set, section: hit };
+    }
+  }
+  return null;
+}
+
+async function loadRecordsPage() {
+  const container = document.getElementById('recordSetsList');
+  const instructions = document.getElementById('recordInstructions');
+  let sets = [];
+  try {
+    const data = await getJson('/api/record-sets');
+    sets = data.sets || [];
+    renderRecordSets(sets);
+    animateCards(container);
+  } catch {
+    container.innerHTML = errorState('Could not load the record sets. Check your connection and try again.');
+  }
+
+  getJson(`/api/announcements?category=${encodeURIComponent('English Records')}&limit=1`)
+    .then((data) => {
+      const latest = (data.announcements || [])[0];
+      if (!latest) return;
+      instructions.innerHTML = `
+        <h2 class="section-heading">${escapeHtml(latest.title)}</h2>
+        <div class="markdown-body">${renderMarkdown(latest.body)}</div>`;
+    })
+    .catch(() => {});
+
+  const input = document.getElementById('recordSectionInput');
+  const result = document.getElementById('recordFindResult');
+  input.addEventListener('input', () => {
+    container.querySelectorAll('.record-set.is-match').forEach((el) => el.classList.remove('is-match'));
+    const found = findRecordSet(sets, input.value);
+    if (!input.value.trim()) {
+      result.textContent = '';
+      return;
+    }
+    if (!found) {
+      result.textContent = input.value.trim().length < 2 ? '' : 'No set lists that section yet.';
+      return;
+    }
+    result.textContent = `${found.section}: Set ${found.set.set_number}`;
+    const card = document.getElementById(`record-set-${found.set.set_number}`);
+    if (card) {
+      card.classList.add('is-match');
+      card.scrollIntoView({ behavior: reducedMotion.matches ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  });
+}
+
 // ── This week: the rail ──
 const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
 const DAY_MS = 86400000;
@@ -1294,4 +1386,5 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   if (document.getElementById('contactsList')) loadContactsPage();
+  if (document.getElementById('recordSetsList')) loadRecordsPage();
 });

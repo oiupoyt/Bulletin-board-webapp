@@ -9,6 +9,7 @@ const showToast = (message, type = 'success') => window.UI.toast(message, type);
 const adminState = {
   categories: [],
   announcements: [],
+  recordSets: [],
   syllabusArchive: [],
   phaseTests: [],
   answerKeys: [],
@@ -514,6 +515,77 @@ function setupContactForm() {
   });
 }
 
+// ── Record sets ──
+async function loadAdminRecordSets() {
+  const list = document.getElementById('adminRecordSetsList');
+  if (!list) return;
+  try {
+    const data = await api('/api/record-sets');
+    adminState.recordSets = data.sets || [];
+    setCount('recordSetsCount', adminState.recordSets.length);
+    if (!adminState.recordSets.length) {
+      list.innerHTML = listEmpty('No sets yet. Add the first one above.');
+      return;
+    }
+    list.innerHTML = adminState.recordSets
+      .map((s) => `
+        <div class="row">
+          <div class="row-main">
+            <span class="row-title">Set ${Number(s.set_number)}</span>
+            <span class="row-meta">${meta([escapeHtml(s.sections || 'No sections'), s.file_name ? escapeHtml(s.file_name) : 'No file yet'])}</span>
+          </div>
+          <div class="row-actions">
+            <button type="button" class="btn btn-secondary btn-sm" data-action="editRecordSet" data-id="${s.id}">Edit</button>
+            ${deleteButton('deleteRecordSet', s, `set ${s.set_number}`)}
+          </div>
+        </div>`)
+      .join('');
+  } catch (err) {
+    list.innerHTML = listError(`Could not load record sets: ${err.message}`);
+  }
+}
+
+function editRecordSet(id) {
+  const s = adminState.recordSets.find((x) => x.id === id);
+  if (!s) return;
+  document.getElementById('recordSetNumber').value = s.set_number;
+  document.getElementById('recordSetSections').value = s.sections || '';
+  document.getElementById('recordSetForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  document.getElementById('recordSetSections').focus({ preventScroll: true });
+}
+
+async function deleteRecordSet(id) {
+  const s = adminState.recordSets.find((x) => x.id === id);
+  if (!confirm(`Delete set ${s ? s.set_number : ''} and its file?`)) return;
+  try {
+    await api(`/api/admin/record-sets/${id}`, { method: 'DELETE' });
+    showToast('Set deleted');
+    loadAdminRecordSets();
+  } catch (err) {
+    showToast(err.message, 'error');
+  }
+}
+
+function setupRecordSetForm() {
+  const form = document.getElementById('recordSetForm');
+  if (!form) return;
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const body = new FormData(form);
+    if (!document.getElementById('recordSetFile').files.length) body.delete('file');
+    await withPending(document.getElementById('btnSaveRecordSet'), 'Saving…', async () => {
+      try {
+        const data = await api('/api/admin/record-sets', { method: 'POST', body });
+        showToast(`Set ${data.set.set_number} saved`);
+        form.reset();
+        loadAdminRecordSets();
+      } catch (err) {
+        showToast(err.message, 'error');
+      }
+    });
+  });
+}
+
 // ── Tabs ──
 function switchTab(targetId) {
   document.querySelectorAll('.tab-btn').forEach((b) => {
@@ -559,6 +631,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   loadAdminAnswerKeys();
   loadAdminContacts();
   setupContactForm();
+  loadAdminRecordSets();
+  setupRecordSetForm();
 
   document.querySelectorAll('.tab-btn').forEach((btn) => {
     btn.addEventListener('click', () => switchTab(btn.dataset.target));
@@ -616,6 +690,8 @@ const ROW_ACTIONS = {
   deleteAnswerKey: (el) => deleteAnswerKey(Number(el.dataset.id)),
   editContact: (el) => editContact(Number(el.dataset.id)),
   deleteContact: (el) => deleteContact(Number(el.dataset.id)),
+  editRecordSet: (el) => editRecordSet(Number(el.dataset.id)),
+  deleteRecordSet: (el) => deleteRecordSet(Number(el.dataset.id)),
 };
 
 document.addEventListener('click', (e) => {

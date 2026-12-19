@@ -88,7 +88,7 @@ test('public HTML files carry social embed tags', () => {
     for (const marker of REQUIRED_META) {
       assert.match(html, new RegExp(marker, 'i'), `${file} missing ${marker}`);
     }
-    assert.match(html, /https:\/\/mod\.oiupoyt\.space\/og-image\.png\?v=12.4/i, `${file} og image must be absolute and versioned`);
+    assert.match(html, /https:\/\/mod\.oiupoyt\.space\/og-image\.png\?v=12.5/i, `${file} og image must be absolute and versioned`);
     assert.match(html, /property=["']og:type["']\s+content=["']website["']/i, `${file} og type`);
   }
 });
@@ -109,7 +109,7 @@ test('embed image exists and is served as png', async (t) => {
 
 test('versioned static assets are served immutable', async (t) => {
   await withServer(t, async (port) => {
-    const res = await fetchWithRetry(`http://127.0.0.1:${port}/css/style.css?v=12.4`);
+    const res = await fetchWithRetry(`http://127.0.0.1:${port}/css/style.css?v=12.5`);
     assert.equal(res.status, 200);
     const cache = res.headers.get('cache-control') || '';
     assert.match(cache, /immutable/i);
@@ -129,7 +129,7 @@ test('html is served no-cache and revalidates', async (t) => {
 
 test('mobile stylesheet renders alerts as fixed icon below navbar', () => {
   const css = fs.readFileSync(path.join(root, 'public', 'css', 'style.css'), 'utf8');
-  const mobile = css.slice(css.indexOf('@media (max-width: 650px)'));
+  const mobile = css.slice(css.lastIndexOf('@media (max-width: 800px)', css.indexOf('--nav-h: 56px')));
   assert.match(mobile, /\.notif-toggle-btn[\s\S]*position:\s*fixed/);
   assert.match(mobile, /\.notif-toggle-btn[\s\S]*top:/);
   assert.match(mobile, /\.notif-toggle-btn[\s\S]*right:/);
@@ -203,7 +203,7 @@ test('inline SVG icon set ships with the public bundle', () => {
 
 test('mobile alerts button is not clipped by the navbar', () => {
   const css = fs.readFileSync(path.join(root, 'public', 'css', 'style.css'), 'utf8');
-  const mobile = css.slice(css.indexOf('@media (max-width: 650px)'));
+  const mobile = css.slice(css.lastIndexOf('@media (max-width: 800px)', css.indexOf('--nav-h: 56px')));
   assert.match(mobile, /\.notif-toggle-btn[\s\S]*position:\s*fixed/);
   assert.match(mobile, /\.notif-toggle-btn[\s\S]*top:/);
   assert.match(mobile, /\.notif-toggle-btn[\s\S]*right:/);
@@ -227,7 +227,7 @@ test('alert button announces state and subscribe shows a toast', () => {
 test('favicon link tags are versioned so browsers refresh the tab icon', () => {
   for (const page of PAGE_FILES.concat(['login.html', 'admin.html'])) {
     const html = readPageFile(page);
-    assert.match(html, /rel="icon"[^>]*\/favicon\.svg\?v=12.4/, `${page} favicon link must carry ?v=12.4`);
+    assert.match(html, /rel="icon"[^>]*\/favicon\.svg\?v=12.5/, `${page} favicon link must carry ?v=12.5`);
   }
 });
 
@@ -253,12 +253,12 @@ test('subscribed bell fills amber with no external glow or filter', () => {
   assert.match(block.slice(0, 400), /#f59e0b|#fbbf24|var\(--primary/);
 });
 
-test('service worker cache is bumped to v12.4 and pages reference ?v=12.4', () => {
+test('service worker cache is bumped to v12.5 and pages reference ?v=12.5', () => {
   const sw = fs.readFileSync(path.join(root, 'public', 'sw.js'), 'utf8');
-  assert.match(sw, /v12.4/);
+  assert.match(sw, /v12.5/);
   for (const page of PAGE_FILES.concat(['login.html', 'admin.html'])) {
     const html = readPageFile(page);
-    assert.match(html, /\?v=12.4/, `${page} must reference ?v=12.4`);
-    assert.doesNotMatch(html, /\?v=[4-8]\.\d/, `${page} still references old ?v=`);
+    assert.match(html, /\?v=12.5/, `${page} must reference ?v=12.5`);
+    assert.doesNotMatch(html, /\?v=([4-8]|10)\.\d|\?v=12\.[0-4]\b/, `${page} still references old ?v=`);
   }
 });

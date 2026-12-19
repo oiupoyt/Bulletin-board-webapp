@@ -572,3 +572,56 @@ adminRouter.delete('/contacts/:id', requireAdminAuth, (req, res) => {
     serverError(res, 'Failed to delete contact.', err);
   }
 });
+
+// ── Record sets ───────────────────────────────────────────────────────────────
+// One row per set number. Posting a set number that exists updates it (new file replaces the old one).
+// Never sends a push: sets arrive one at a time.
+const MAX_RECORD_SET = 20;
+
+function parseSections(raw) {
+  if (raw === undefined) return undefined;
+  return String(raw).split(',').map((x) => x.trim()).filter(Boolean).join(', ');
+}
+
+adminRouter.post('/record-sets', requireAdminAuth, announcementUpload.single('file'), (req, res) => {
+  try {
+    const n = Number(req.body.set_number);
+    const sections = parseSections(req.body.sections);
+    if (!Number.isInteger(n) || n < 1 || n > MAX_RECORD_SET) {
+      if (req.file) safeUnlink(`/uploads/${req.file.filename}`);
+      return res.status(400).json({ error: `Set number must be 1 to ${MAX_RECORD_SET}.` });
+    }
+    if (sections !== undefined && sections.length > 200) {
+      if (req.file) safeUnlink(`/uploads/${req.file.filename}`);
+      return res.status(400).json({ error: 'Sections must be 200 characters or fewer.' });
+    }
+    const file_url = req.file ? `/uploads/${req.file.filename}` : undefined;
+    const file_name = req.file ? req.file.originalname : undefined;
+
+    const existing = dbQueries.getRecordSetByNumber(n);
+    if (!existing) {
+      const set = dbQueries.createRecordSet({ set_number: n, sections: sections || '', file_url: file_url || null, file_name: file_name || null });
+      return res.status(201).json({ set });
+    }
+    if (file_url && existing.file_url) safeUnlink(existing.file_url);
+    const set = dbQueries.updateRecordSet(existing.id, {
+      sections: sections === undefined ? existing.sections : sections,
+      file_url: file_url || existing.file_url,
+      file_name: file_name || existing.file_name,
+    });
+    res.json({ set });
+  } catch (err) {
+    serverError(res, 'Failed to save record set.', err);
+  }
+});
+
+adminRouter.delete('/record-sets/:id', requireAdminAuth, (req, res) => {
+  try {
+    const set = dbQueries.deleteRecordSet(req.params.id);
+    if (!set) return res.status(404).json({ error: 'Record set not found.' });
+    if (set.file_url) safeUnlink(set.file_url);
+    res.json({ success: true, deleted: set });
+  } catch (err) {
+    serverError(res, 'Failed to delete record set.', err);
+  }
+});

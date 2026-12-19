@@ -193,6 +193,15 @@ publicRouter.get('/contacts', (req, res) => {
   }
 });
 
+// English practical record sets
+publicRouter.get('/record-sets', (req, res) => {
+  try {
+    res.json({ sets: dbQueries.getRecordSets() });
+  } catch (err) {
+    serverError(res, 'Failed to fetch record sets.', err);
+  }
+});
+
 // Push Notifications Endpoints
 publicRouter.get('/push/public-key', (req, res) => {
   res.json({ publicKey: config.vapidPublicKey });

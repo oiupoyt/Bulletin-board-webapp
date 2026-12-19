@@ -93,6 +93,16 @@ db.exec(`
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
   );
 
+  -- English practical record sets: one row per set number; sections lists the class sections it is for.
+  CREATE TABLE IF NOT EXISTS record_sets (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    set_number INTEGER NOT NULL UNIQUE,
+    sections TEXT NOT NULL DEFAULT '',
+    file_url TEXT,
+    file_name TEXT,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+  );
+
   CREATE INDEX IF NOT EXISTS idx_announcements_pinned_date ON announcements(pinned DESC, posted_at DESC);
   CREATE INDEX IF NOT EXISTS idx_announcements_category ON announcements(category);
   CREATE INDEX IF NOT EXISTS idx_syllabus_posted_at ON syllabus_posts(posted_at DESC);
@@ -431,6 +441,38 @@ export const dbQueries = {
     const contact = this.getContactById(id);
     if (contact) db.prepare('DELETE FROM contacts WHERE id = ?').run(id);
     return contact;
+  },
+
+  // Record sets
+  getRecordSets() {
+    return db.prepare('SELECT id, set_number, sections, file_url, file_name, updated_at FROM record_sets ORDER BY set_number ASC').all();
+  },
+
+  getRecordSetById(id) {
+    return db.prepare('SELECT id, set_number, sections, file_url, file_name, updated_at FROM record_sets WHERE id = ?').get(id);
+  },
+
+  getRecordSetByNumber(n) {
+    return db.prepare('SELECT id, set_number, sections, file_url, file_name, updated_at FROM record_sets WHERE set_number = ?').get(n);
+  },
+
+  createRecordSet({ set_number, sections, file_url, file_name }) {
+    const r = db
+      .prepare("INSERT INTO record_sets (set_number, sections, file_url, file_name, updated_at) VALUES (?, ?, ?, ?, datetime('now', 'localtime'))")
+      .run(set_number, sections, file_url, file_name);
+    return this.getRecordSetById(r.lastInsertRowid);
+  },
+
+  updateRecordSet(id, { sections, file_url, file_name }) {
+    db.prepare("UPDATE record_sets SET sections = ?, file_url = ?, file_name = ?, updated_at = datetime('now', 'localtime') WHERE id = ?")
+      .run(sections, file_url, file_name, id);
+    return this.getRecordSetById(id);
+  },
+
+  deleteRecordSet(id) {
+    const set = this.getRecordSetById(id);
+    if (set) db.prepare('DELETE FROM record_sets WHERE id = ?').run(id);
+    return set;
   },
 
   // Push Notifications Subscriptions

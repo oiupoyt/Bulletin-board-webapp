@@ -5,18 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Admin · Modulus Bulletin</title>
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=12.4">
-  <link rel="alternate icon" href="/favicon.ico?v=12.4">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=12.5">
+  <link rel="alternate icon" href="/favicon.ico?v=12.5">
   <meta name="theme-color" content="#fafafb" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)">
-  <link rel="stylesheet" href="/css/style.min.css?v=12.4">
-  <link rel="stylesheet" href="/css/admin.min.css?v=12.4">
+  <link rel="stylesheet" href="/css/style.min.css?v=12.5">
+  <link rel="stylesheet" href="/css/admin.min.css?v=12.5">
 </head>
 <body>
   <header class="navbar admin-navbar">
     <div class="nav-container">
       <span class="brand">
-        <img class="brand-mark" src="/mark.svg?v=12.4" alt="" width="26" height="24">
+        <img class="brand-mark" src="/mark.svg?v=12.5" alt="" width="26" height="24">
         <span>Modulus <span class="brand-sub">Admin</span></span>
       </span>
       <div class="admin-nav-actions">
@@ -34,6 +34,7 @@
       <button type="button" class="tab-btn" data-target="tab-syllabus"><span data-icon="calendar" data-icon-size="16"></span>Weekly syllabus</button>
       <button type="button" class="tab-btn" data-target="tab-phase-test"><span data-icon="exam" data-icon-size="16"></span>Phase test</button>
       <button type="button" class="tab-btn" data-target="tab-answer-keys"><span data-icon="key" data-icon-size="16"></span>Answer keys</button>
+      <button type="button" class="tab-btn" data-target="tab-records"><span data-icon="doc" data-icon-size="16"></span>Records</button>
       <button type="button" class="tab-btn" data-target="tab-contacts"><span data-icon="phone" data-icon-size="16"></span>Contacts</button>
       <button type="button" class="tab-btn" data-target="tab-categories"><span data-icon="tag" data-icon-size="16"></span>Categories</button>
     </nav>
@@ -254,6 +255,40 @@
       </section>
 
       <!-- Contacts -->
+      <section id="tab-records" class="admin-panel-content" hidden>
+        <div class="panel-card">
+          <div class="panel-head">
+            <h2>English record sets</h2>
+            <p>Shown on the public Records page. Saving a set number that exists replaces its file. No notification is sent. The instructions on that page are the newest announcement in the "English Records" category.</p>
+          </div>
+
+          <form id="recordSetForm">
+            <div class="form-grid">
+              <div>
+                <label for="recordSetNumber" class="form-label">Set number</label>
+                <input type="number" id="recordSetNumber" name="set_number" class="form-control" min="1" max="20" required />
+              </div>
+              <div>
+                <label for="recordSetSections" class="form-label">Sections <span class="optional">(comma separated)</span></label>
+                <input type="text" id="recordSetSections" name="sections" class="form-control" maxlength="200" placeholder="Crystal, Tensor" />
+              </div>
+            </div>
+            <div>
+              <label for="recordSetFile" class="form-label">File <span class="optional">(PDF or image; leave empty to keep the current one)</span></label>
+              <input type="file" id="recordSetFile" name="file" class="form-control" accept="application/pdf,image/jpeg,image/png,image/webp" />
+            </div>
+            <div class="form-actions">
+              <button type="submit" id="btnSaveRecordSet" class="btn">Save set</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="panel-card is-list">
+          <div class="panel-head"><h2>Sets</h2><span class="panel-count" id="recordSetsCount"></span></div>
+          <div id="adminRecordSetsList" class="admin-list"></div>
+        </div>
+      </section>
+
       <section id="tab-contacts" class="admin-panel-content" hidden>
         <div class="panel-card">
           <div class="panel-head">
@@ -318,8 +353,8 @@
     </main>
   </div>
 
-  <script src="/js/icons.js?v=12.4"></script>
-  <script src="/js/core.js?v=12.4"></script>
-  <script src="/js/admin.js?v=12.4"></script>
+  <script src="/js/icons.js?v=12.5"></script>
+  <script src="/js/core.js?v=12.5"></script>
+  <script src="/js/admin.js?v=12.5"></script>
 </body>
 </html>

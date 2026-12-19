@@ -2773,6 +2773,14 @@ a.rail-section:focus-visible {
   }
 }
 
+/* Five tabs and a labelled alerts button do not fit side by side here: the bell keeps its icon
+ * and aria-label (set by notifications.js) and drops the visible label. */
+@media (max-width: 1099px) and (min-width: 801px) {
+  .notif-btn-label {
+    display: none;
+  }
+}
+
 /* Single column: the index becomes a sideways row under the search. */
 @media (max-width: 760px) {
   .layout {
@@ -2820,7 +2828,7 @@ a.rail-section:focus-visible {
   }
 }
 
-@media (max-width: 650px) {
+@media (max-width: 800px) {
   :root {
     --gutter: 16px;
     --nav-h: 56px;
@@ -3033,6 +3041,54 @@ a.rail-section:focus-visible {
     width: 100%;
     justify-content: flex-end;
   }
+}
+
+/* ── English records ── */
+.record-find {
+  display: grid;
+  gap: 8px;
+  max-width: 420px;
+  margin-bottom: 28px;
+}
+.record-find label,
+.record-find-result {
+  color: var(--text-strong);
+  font-size: var(--fs-ui);
+  font-weight: 500;
+}
+.record-find-result {
+  min-height: 1.4em;
+  color: var(--blue-text);
+}
+.record-sets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+}
+.record-set {
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 18px;
+  border-radius: var(--radius-xl);
+  background: var(--surface);
+  box-shadow: var(--shadow-card);
+}
+.record-set.is-match {
+  box-shadow: inset 0 0 0 2px var(--blue), var(--shadow-card);
+}
+/* Cards are ~260px wide: the file name takes a full line, Open and Download wrap below it. */
+.record-set .attachment-box {
+  flex-wrap: wrap;
+  margin-top: 0;
+}
+.record-set .attachment-info {
+  flex: 1 1 calc(100% - 52px);
+}
+.record-instructions:not(:empty) {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
 }
 
 /* ── Motion ─────────────────────────────────────────────────────────────────

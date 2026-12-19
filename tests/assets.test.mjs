@@ -20,15 +20,15 @@ test('students download only the public stylesheet, minified and at least 20% sm
   assert.ok(publicMin <= 61530 * 0.8, `style.min.css is ${publicMin} bytes`);
   for (const page of PUBLIC_PAGES) {
     const html = readFile(`public/${page}`);
-    assert.match(html, /href="\/css\/style\.min\.css\?v=12.4"/, page);
+    assert.match(html, /href="\/css\/style\.min\.css\?v=12.5"/, page);
     assert.doesNotMatch(html, /admin(\.min)?\.css/, `${page} must not load admin CSS`);
   }
   for (const page of ['admin.html', 'login.html']) {
     const html = readFile(`public/${page}`);
-    assert.match(html, /href="\/css\/style\.min\.css\?v=12.4"/, page);
-    assert.match(html, /href="\/css\/admin\.min\.css\?v=12.4"/, page);
+    assert.match(html, /href="\/css\/style\.min\.css\?v=12.5"/, page);
+    assert.match(html, /href="\/css\/admin\.min\.css\?v=12.5"/, page);
   }
-  assert.match(readFile('public/sw.js'), /'\/css\/style\.min\.css\?v=12.4'/);
+  assert.match(readFile('public/sw.js'), /'\/css\/style\.min\.css\?v=12.5'/);
 });
 
 test('admin-only rules live in admin.css, not in the public stylesheet', () => {
@@ -41,7 +41,7 @@ test('admin-only rules live in admin.css, not in the public stylesheet', () => {
 
 function phoneBlock() {
   const css = readFile('public/css/style.css');
-  const start = css.indexOf('@media (max-width: 650px)');
+  const start = css.lastIndexOf('@media (max-width: 800px)', css.indexOf('--nav-h: 56px'));
   assert.ok(start > -1);
   return css.slice(start);
 }

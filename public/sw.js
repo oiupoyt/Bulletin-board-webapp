@@ -1,5 +1,5 @@
 /** Modulus Bulletin service worker: offline shell, static asset cache, push notifications. */
-const VERSION = 'v12.4';
+const VERSION = 'v12.5';
 const CACHE_NAME = `campus-bulletin-static-${VERSION}`;
 const PAGES_CACHE = `campus-bulletin-pages-${VERSION}`;
 const DATA_CACHE = `campus-bulletin-data-${VERSION}`;
@@ -8,18 +8,18 @@ const OWN_CACHES = [CACHE_NAME, PAGES_CACHE, DATA_CACHE, MEDIA_CACHE];
 const MEDIA_LIMIT = 40;
 
 const STATIC_ASSET = /^\/(css\/|js\/|fonts\/|img\/|favicon|mark\.svg|apple-touch-icon|icon-|og-image\.png|og-card\.svg|manifest\.webmanifest)/;
-const PUBLIC_PAGES = ['/', '/syllabus', '/phase-test', '/answer-keys', '/contacts'];
+const PUBLIC_PAGES = ['/', '/syllabus', '/phase-test', '/answer-keys', '/contacts', '/records'];
 const PRECACHE = [
-  '/css/style.min.css?v=12.4',
-  '/js/icons.js?v=12.4',
-  '/js/core.js?v=12.4',
-  '/js/app.js?v=12.4',
-  '/js/notifications.js?v=12.4',
-  '/js/install.js?v=12.4',
-  '/js/marked.umd.js?v=12.4',
-  '/js/purify.min.js?v=12.4',
-  '/favicon.svg?v=12.4',
-  '/mark.svg?v=12.4',
+  '/css/style.min.css?v=12.5',
+  '/js/icons.js?v=12.5',
+  '/js/core.js?v=12.5',
+  '/js/app.js?v=12.5',
+  '/js/notifications.js?v=12.5',
+  '/js/install.js?v=12.5',
+  '/js/marked.umd.js?v=12.5',
+  '/js/purify.min.js?v=12.5',
+  '/favicon.svg?v=12.5',
+  '/mark.svg?v=12.5',
   // The fonts, so an offline page draws in its own type.
   '/fonts/inter.woff2?v=1',
   '/fonts/geist-mono.woff2?v=1',
@@ -159,8 +159,8 @@ self.addEventListener('push', (event) => {
     body: data.body,
     tag: data.tag || 'notice-update',
     renotify: true,
-    icon: '/favicon-192x192.png?v=12.4',
-    badge: '/favicon-192x192.png?v=12.4',
+    icon: '/favicon-192x192.png?v=12.5',
+    badge: '/favicon-192x192.png?v=12.5',
     data: {
       url: data.url || '/',
     },

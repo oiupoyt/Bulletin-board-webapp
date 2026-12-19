@@ -7,7 +7,7 @@ import path from 'node:path';
 
 const out = process.argv[2];
 if (!out) throw new Error('usage: node scripts/build-pages.mjs <public dir>');
-const V = '12.4';
+const V = '12.5';
 const ORIGIN = 'https://mod.oiupoyt.space';
 const DESCRIPTION = 'Announcements, weekly syllabus, phase tests and answer keys for the college campus.';
 
@@ -16,6 +16,7 @@ const NAV = [
   { href: '/syllabus', label: 'Syllabus', section: 'syllabus' },
   { href: '/phase-test', label: 'Phase test', section: 'phase' },
   { href: '/answer-keys', label: 'Answer keys', section: 'keys' },
+  { href: '/records', label: 'Records', section: 'records' },
 ];
 
 function archive({ toggleId, arrowId, gridId, label, list }) {
@@ -94,6 +95,30 @@ ${archive({ toggleId: 'phaseArchiveToggle', arrowId: 'phaseArchiveArrow', gridId
     body: `
     <section id="answerKeysList" class="feed-list" aria-label="Answer keys"></section>
 ${archive({ toggleId: 'keysArchiveToggle', arrowId: 'keysArchiveArrow', gridId: 'keysArchiveGrid', label: 'Older answer keys', list: true })}`,
+  },
+  {
+    file: 'records.html',
+    section: 'records',
+    path: '/records',
+    title: 'English records · Modulus Bulletin',
+    h1: 'English records',
+    sub: 'Practical record sets and how to write them.',
+    markdown: true,
+    body: `
+    <section class="record-find" aria-label="Find your set">
+      <label for="recordSectionInput">Your section</label>
+      <div class="search-box">
+        <span class="search-icon" data-icon="search" data-icon-size="16"></span>
+        <input type="search" id="recordSectionInput" class="search-input" placeholder="e.g. Crystal" autocomplete="off" enterkeyhint="search" />
+      </div>
+      <p id="recordFindResult" class="record-find-result" aria-live="polite"></p>
+    </section>
+
+    <section id="recordSetsList" class="record-sets" aria-label="Record sets">
+      <div class="empty-state"><p>Loading record sets…</p></div>
+    </section>
+
+    <section id="recordInstructions" class="record-instructions" aria-label="Instructions"></section>`,
   },
   {
     file: 'contacts.html',
